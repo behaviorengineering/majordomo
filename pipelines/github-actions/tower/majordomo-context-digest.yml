@@ -1,7 +1,5 @@
-# Reference: context digest cron (matrix per served repo).
+# Reference: context digest cron (matrix per served repo) on host VM with in-runner Polypus + Jaeger.
 # Canonical source — copy to YOUR_TOWER/.github/workflows/majordomo-context-digest.yml
-# Majordomo context digest — tower cron (same 5m floor as poll).
-# Canonical workflow shape: .majordomo/pipelines/github-actions/tower/majordomo-context-digest.yml
 name: majordomo-context-digest
 
 on:
@@ -34,6 +32,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
     env:
+      MAJORDOMO_IMAGE: ${{ vars.MAJORDOMO_IMAGE }}
       MAJORDOMO_GH_IMAGE: ${{ vars.MAJORDOMO_GH_IMAGE }}
       MAJORDOMO_GLAB_IMAGE: ${{ vars.MAJORDOMO_GLAB_IMAGE }}
       MAJORDOMO_CONTEXT_IMAGE: ${{ github.event.inputs.majordomo_context_image || vars.MAJORDOMO_CONTEXT_IMAGE }}
@@ -49,8 +48,20 @@ jobs:
           set -euo pipefail
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
+      - name: Extract majordomo CLI from image
+        run: bash "${TOWER_SCRIPTS}/extract-majordomo-cli.sh" "${MAJORDOMO_IMAGE}" "${{ github.workspace }}/majordomo"
+
       - name: Extract majordomo-context factory CLI from image
         run: bash "${TOWER_SCRIPTS}/extract-majordomo-context-cli.sh" "${MAJORDOMO_CONTEXT_IMAGE}" "${{ github.workspace }}/majordomo-context"
+
+      - name: Emit Polypus CI config from central config
+        run: |
+          set -euo pipefail
+          chmod +x ./majordomo
+          ./majordomo config emit-polypus \
+            --config-dir majordomo-central-config \
+            --out ci-generated/polypus.config.yaml \
+            --jobs context-digest
 
       - name: Write factory license
         env:
@@ -111,12 +122,17 @@ jobs:
           path: typology
           if-no-files-found: error
 
+      - name: Upload Polypus CI config
+        uses: actions/upload-artifact@v7
+        with:
+          name: polypus-ci-config
+          path: ci-generated/polypus.config.yaml
+          if-no-files-found: error
+
   digest:
     needs: plan
     if: needs.plan.outputs.matrix != '{"include":[]}'
     runs-on: ubuntu-latest
-    container:
-      image: ${{ matrix.forge_image }}
     defaults:
       run:
         shell: bash
@@ -137,16 +153,32 @@ jobs:
       GH_TOKEN_BEHAVIORENGINEERING: ${{ secrets.GH_TOKEN_BEHAVIORENGINEERING }}
       GITLAB_TOKEN_BEHAVIORENGINEERING: ${{ secrets.GITLAB_TOKEN_BEHAVIORENGINEERING }}
       BITBUCKET_TOKEN: ${{ secrets.BITBUCKET_TOKEN }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      MAJORDOMO_MODEL: ${{ vars.MAJORDOMO_MODEL }}
+      DEEPINFRA_API_KEY: ${{ secrets.DEEPINFRA_API_KEY }}
+      POLYPUS_IMAGE: ${{ vars.POLYPUS_IMAGE }}
+      POLYPUS_BASE_URL: http://127.0.0.1:1320
+      POLYPUS_CONFIG: ${{ github.workspace }}/ci-generated/polypus.config.yaml
+      MAJORDOMO_OTEL_ENDPOINT: localhost:14317
+      MAJORDOMO_OTEL_INSECURE: "1"
+      POLYPUS_OTLP_ENDPOINT: localhost:14317
+      MAJORDOMO_INFERENCE_MAX_RPS: "4"
+      MAJORDOMO_INFERENCE_PACE_MODE: adaptive
       TOWER_SCRIPTS: .majordomo/pipelines/scripts/tower
     steps:
       - name: Checkout tower (with submodule)
         uses: actions/checkout@v6
         with:
           submodules: recursive
+
+      - name: Log in to GHCR
+        run: |
+          set -euo pipefail
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Download Polypus CI config
+        uses: actions/download-artifact@v8
+        with:
+          name: polypus-ci-config
+          path: ci-generated
 
       - name: Download majordomo-context CLI
         uses: actions/download-artifact@v8
@@ -175,6 +207,25 @@ jobs:
           test -x ./majordomo-context
           test -x ./typology
           test -s ./majordomo-context.lic
+          test -s ./ci-generated/polypus.config.yaml
+
+      - name: Start Polypus and Jaeger
+        run: |
+          set -euo pipefail
+          bash "${TOWER_SCRIPTS}/install-process-compose.sh"
+          bash "${TOWER_SCRIPTS}/install-jaeger.sh"
+          bash "${TOWER_SCRIPTS}/extract-polypus-cli.sh" "${POLYPUS_IMAGE}"
+          bash "${TOWER_SCRIPTS}/require-polypus-secrets.sh" "${POLYPUS_CONFIG}"
+          bash "${TOWER_SCRIPTS}/pc-ci-up.sh"
+
+      - name: Extract glab for GitLab
+        if: env.SCM == 'gitlab'
+        env:
+          MAJORDOMO_GLAB_IMAGE: ${{ vars.MAJORDOMO_GLAB_IMAGE }}
+        run: |
+          set -euo pipefail
+          bash "${TOWER_SCRIPTS}/extract-forge-cli.sh" "${MAJORDOMO_GLAB_IMAGE}"
+          echo "${PWD}/bin" >> "${GITHUB_PATH}"
 
       - name: Verify forge CLI on PATH
         run: bash "${TOWER_SCRIPTS}/verify-forge-cli.sh"
@@ -197,9 +248,25 @@ jobs:
           action=$(jq -r '.action' digest-result.json)
           echo "Digest action: ${action}"
 
+      - name: Dump traces and stop CI stack
+        if: always()
+        run: |
+          set -euo pipefail
+          bash "${TOWER_SCRIPTS}/dump-jaeger-traces.sh" traces || true
+          bash "${TOWER_SCRIPTS}/pc-ci-down.sh" || true
+
       - name: Upload digest result
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: context-digest-${{ matrix.repo_id }}
           path: digest-result.json
+          if-no-files-found: ignore
+
+      - name: Upload OTEL artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: context-digest-${{ matrix.repo_id }}-otel
+          path: traces/
           if-no-files-found: ignore

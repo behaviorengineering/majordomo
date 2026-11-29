@@ -59,6 +59,7 @@ See docs/PLAN-control-tower-github-go.md.`,
 	addOperatorFlags(root)
 
 	root.AddCommand(newVersionCmd())
+	root.AddCommand(newConfigCmd())
 	root.AddCommand(newPollCmd())
 	root.AddCommand(newPrepCmd())
 	root.AddCommand(newDispatchCmd())

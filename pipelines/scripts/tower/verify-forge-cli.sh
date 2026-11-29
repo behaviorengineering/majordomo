@@ -1,6 +1,5 @@
 #!/bin/bash
-# Verify gh/glab is on PATH for the forge SCM. Control towers run this inside
-# majordomo-gh / majordomo-glab job containers.
+# Verify gh/glab is on PATH for the forge SCM (host VM or forge container).
 #
 # Usage: verify-forge-cli.sh
 # Env:   SCM (github|gitlab|bitbucket|…)
@@ -17,14 +16,14 @@ scm="$(echo "${scm}" | tr '[:upper:]' '[:lower:]')"
 case "${scm}" in
   github)
     command -v gh >/dev/null 2>&1 || {
-      log_error "gh missing in forge job container (set MAJORDOMO_GH_IMAGE and run majordomo-forge-images)"
+      log_error "gh missing on PATH (GitHub runner should provide gh; or set MAJORDOMO_GH_IMAGE for extract)"
       exit 1
     }
     gh --version
     ;;
   gitlab)
     command -v glab >/dev/null 2>&1 || {
-      log_error "glab missing in forge job container (set MAJORDOMO_GLAB_IMAGE and run majordomo-forge-images)"
+      log_error "glab missing on PATH (run extract-forge-cli.sh or set MAJORDOMO_GLAB_IMAGE)"
       exit 1
     }
     glab --version
