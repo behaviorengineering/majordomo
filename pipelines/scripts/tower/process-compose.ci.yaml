@@ -1,0 +1,43 @@
+version: "0.5"
+
+# In-runner Polypus + Jaeger for GitHub Actions (host VM). Isolated socket via PC_PORT_NUM / PC_SOCKET_PATH.
+processes:
+  jaeger:
+    command: >-
+      bash -lc 'exec ./bin/jaeger-all-in-one
+      --query.http-server.host-port=:${JAEGER_UI_PORT}
+      --collector.otlp.grpc.host-port=:${JAEGER_OTLP_GRPC_PORT}
+      --collector.otlp.http.host-port=:${JAEGER_OTLP_HTTP_PORT}'
+    readiness_probe:
+      exec:
+        command: "bash -lc 'curl -sf http://127.0.0.1:${JAEGER_UI_PORT}/ >/dev/null'"
+      initial_delay_seconds: 1
+      period_seconds: 2
+      timeout_seconds: 3
+      success_threshold: 1
+      failure_threshold: 15
+    availability:
+      restart: on_failure
+
+  polypus:
+    command: bash -lc 'exec ./bin/polypus serve'
+    depends_on:
+      jaeger:
+        condition: process_healthy
+    environment:
+      - "POLYPUS_CONFIG=${POLYPUS_CONFIG}"
+      - "POLYPUS_HOST=127.0.0.1"
+      - "POLYPUS_PORT=1320"
+      - "POLYPUS_SWITCHYARD=0"
+      - "POLYPUS_MODELS_WARMUP=off"
+      - "POLYPUS_OTLP_ENDPOINT=localhost:${JAEGER_OTLP_GRPC_PORT}"
+    readiness_probe:
+      exec:
+        command: "bash -lc 'curl -sf http://127.0.0.1:1320/health >/dev/null'"
+      initial_delay_seconds: 2
+      period_seconds: 2
+      timeout_seconds: 5
+      success_threshold: 1
+      failure_threshold: 30
+    availability:
+      restart: on_failure

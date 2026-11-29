@@ -23,6 +23,9 @@ After publishing forge images from the tower repo:
 
 - `MAJORDOMO_GH_IMAGE` — e.g. `ghcr.io/<org>/<tower>/majordomo-gh:latest`
 - `MAJORDOMO_GLAB_IMAGE` — e.g. `ghcr.io/<org>/<tower>/majordomo-glab:latest`
+- `POLYPUS_IMAGE` — e.g. `ghcr.io/behaviorengineering/polypus:0.2.60` (in-runner gateway for review/digest jobs)
+
+Repository secrets for LLM jobs (names come from `majordomo config emit-polypus`; DeepInfra-only towers need `DEEPINFRA_API_KEY`).
 
 ## Reference workflows
 
@@ -32,7 +35,7 @@ Copy or diff against these files when adding or updating tower workflows:
 |------|---------|
 | [majordomo-forge-images.yml](majordomo-forge-images.yml) | Build/push `majordomo-gh` and `majordomo-glab` to your registry |
 | [majordomo-cli-image.yml](majordomo-cli-image.yml) | Build/push `majordomo` CLI image (`/majordomo` binary) |
-| [majordomo-review.yml](majordomo-review.yml) | PR review inside SCM-matching forge container |
+| [majordomo-review.yml](majordomo-review.yml) | PR review on host VM (Polypus + Jaeger via `pipelines/scripts/tower/pc-ci-up.sh`) |
 | [majordomo-context-digest.yml](majordomo-context-digest.yml) | Scheduled context digest (matrix by served repo) |
 | [majordomo-context-gate.yml](majordomo-context-gate.yml) | Single-repo digest acceleration |
 
