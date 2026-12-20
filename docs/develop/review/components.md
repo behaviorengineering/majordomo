@@ -1,6 +1,6 @@
 # Components
 
-Review owns the packages that stage changes, run the judge, and publish review results. See [README.md](README.md) for the tree hub and [overview.md](overview.md) for the slice story.
+Review owns the packages that find pull requests to review, stage their changes, run the judge and publish the results. See [README.md](README.md) for the tree hub and [overview.md](overview.md) for the slice story.
 
 ## Owns
 
@@ -8,26 +8,23 @@ Typology `owns[]`: domain packages on this slice.
 
 | Component | Path | Layer |
 |-----------|------|-------|
-| internal-staging | ./internal/staging | domain |
-| internal-cluster | ./internal/cluster | domain |
-| internal-diff | ./internal/diff | domain |
-| internal-sa | ./internal/sa | domain |
-| internal-satools | ./internal/satools | domain |
-| internal-orchestrate | ./internal/orchestrate | domain |
-| internal-filereview | ./internal/filereview | domain |
-| internal-reviewrun | ./internal/reviewrun | domain |
-| internal-judge | ./internal/judge | domain |
-| internal-judge-evaluation-digest | ./internal/judge/evaluation/digest | domain |
-| internal-judge-evaluation-summary | ./internal/judge/evaluation/summary | domain |
-| internal-judge-evaluation-tech | ./internal/judge/evaluation/tech | domain |
-| internal-judge-modules | ./internal/judge/modules | domain |
-| internal-agent | ./internal/agent | domain |
-| internal-workspace | ./internal/workspace | domain |
-| internal-workspace-opencode | ./internal/workspace/opencode | domain |
-| internal-report | ./internal/report | domain |
-| internal-cache | ./internal/cache | domain |
-| internal-publish | ./internal/publish | domain |
-| internal-status | ./internal/status | domain |
+| pkg-review-staging | ./pkg/review/staging | domain |
+| pkg-review-cluster | ./pkg/review/cluster | domain |
+| pkg-review-diff | ./pkg/review/diff | domain |
+| internal-ops-sa | ./internal/ops/sa | domain |
+| pkg-review-orchestrate | ./pkg/review/orchestrate | domain |
+| pkg-review-filereview | ./pkg/review/filereview | domain |
+| pkg-review-reviewrun | ./pkg/review/reviewrun | domain |
+| pkg-judge | ./pkg/judge | domain |
+| pkg-judge-evaluation-summary | ./pkg/judge/evaluation/summary | domain |
+| pkg-judge-evaluation-tech | ./pkg/judge/evaluation/tech | domain |
+| pkg-judge-modules | ./pkg/judge/modules | domain |
+| pkg-review-dispatch | ./pkg/review/dispatch | domain |
+| pkg-review-report | ./pkg/review/report | domain |
+| pkg-platform-cache | ./pkg/platform/cache | domain |
+| pkg-forge-publish | ./pkg/forge/publish | domain |
+| pkg-forge-status | ./pkg/forge/status | domain |
+| pkg-review-poll | ./pkg/review/poll | domain |
 
 ## Surfaces
 
@@ -41,17 +38,13 @@ Typology `surfaces[]`: interaction packages grouped by kind. Domain packages sta
 
 | From | To | Kind |
 |------|----|------|
-| context | review | reads |
 | operations | review | reads |
 | review | context | reads |
-| review | operations | reads |
+| review | platform | reads |
 
-The review bindings exist because the review workflow needs context-branch grounding and digest history, while the host boundary supplies config, SCM adapters, and publish hooks.
-
-- `review -> context` reads because review jobs look up grounding packs and digest history from the context branch.
-- `review -> operations` reads because review runs through shared config, SCM auth, and runtime helpers.
-- `context -> review` reads because the context digest and gate path examines review outputs before it updates the branch.
-- `operations -> review` reads because the host CLI and shared adapters launch and post the review workflow.
+- `review -> context` reads because `staging`, `orchestrate` and `reviewrun` load the context digest through `pkg/context/provider`, and `staging` picks grounding packs from `pkg/context/agenting`.
+- `review -> platform` reads because review jobs load config, run the judge through the in-process LLM gateway, and post to forges through the shared HTTP client.
+- `operations -> review` reads because the `majordomo` CLI calls `poll`, `staging`, `sa`, `dispatch`, `orchestrate`, `reviewrun`, `report`, `publish`, `status` and `cache` for its review commands.
 
 | From | To | Rule |
 |------|----|------|

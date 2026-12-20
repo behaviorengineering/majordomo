@@ -1,10 +1,10 @@
 # CLI
 
-Operators run Majordomo through the `operations-cli` surface (`./cmd/majordomo` and `./internal/cli`). The root binary wires cobra commands; domain work stays in the `review` and `context` slices.
+Operators run Majordomo through the `operations-cli` surface (`./cmd/majordomo` and `./internal/ops/cli`). The root binary wires cobra commands; domain work stays in the `review` and `context` slices.
 
 | Component | Path |
 |-----------|------|
-| internal-cli | ./internal/cli |
+| internal-ops-cli | ./internal/ops/cli |
 | cmd-majordomo | ./cmd/majordomo |
 
 ## Commands
