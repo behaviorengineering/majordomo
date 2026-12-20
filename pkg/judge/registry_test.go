@@ -9,7 +9,7 @@ import (
 )
 
 func TestStropReadyWithoutKeys(t *testing.T) {
-	judge.ResetRegistryForTests()
+	useLoopback(t)
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	t.Setenv("OPENAI_API_KEY", "")
 	t.Setenv("GEMINI_API_KEY", "")
@@ -24,7 +24,7 @@ func TestStropReadyWithoutKeys(t *testing.T) {
 }
 
 func TestResolveProviderRequiresGateway(t *testing.T) {
-	judge.ResetRegistryForTests()
+	useLoopback(t)
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	t.Setenv("OPENAI_API_KEY", "")
 	t.Setenv("GEMINI_API_KEY", "")
@@ -37,7 +37,7 @@ func TestResolveProviderRequiresGateway(t *testing.T) {
 }
 
 func TestResolveProviderOpenAISchema(t *testing.T) {
-	judge.ResetRegistryForTests()
+	useLoopback(t)
 	t.Setenv("ANTHROPIC_API_KEY", "test-key")
 	t.Setenv("OPENAI_API_KEY", "")
 	t.Setenv("GEMINI_API_KEY", "")
@@ -58,7 +58,7 @@ func TestResolveProviderOpenAISchema(t *testing.T) {
 }
 
 func TestEnsureStropReadyRequiresKeys(t *testing.T) {
-	judge.ResetRegistryForTests()
+	useLoopback(t)
 	_ = os.Unsetenv("ANTHROPIC_API_KEY")
 	_ = os.Unsetenv("OPENAI_API_KEY")
 	_ = os.Unsetenv("GEMINI_API_KEY")

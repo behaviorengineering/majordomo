@@ -12,7 +12,7 @@ import (
 )
 
 func TestNewRuntimeFallsBackToGatewayModel(t *testing.T) {
-	judge.ResetRegistryForTests()
+	useLoopback(t)
 	t.Setenv("ANTHROPIC_API_KEY", "test-key")
 	t.Setenv("MAJORDOMO_MODEL", "")
 	rt, err := judge.NewRuntime(context.Background(), config.RepoConfig{
@@ -31,7 +31,7 @@ func TestNewRuntimeFallsBackToGatewayModel(t *testing.T) {
 }
 
 func TestNewRuntimeEmptyTasksIsReviewOnly(t *testing.T) {
-	judge.ResetRegistryForTests()
+	useLoopback(t)
 	t.Setenv("ANTHROPIC_API_KEY", "test-key")
 	t.Setenv("OPENAI_API_KEY", "")
 	t.Setenv("GEMINI_API_KEY", "")
@@ -57,7 +57,7 @@ func TestNewRuntimeEmptyTasksIsReviewOnly(t *testing.T) {
 }
 
 func TestNewRuntimeFactoryRegistersViaGenerators(t *testing.T) {
-	judge.ResetRegistryForTests()
+	useLoopback(t)
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	t.Setenv("OPENAI_API_KEY", "")
 	t.Setenv("GEMINI_API_KEY", "")
@@ -109,7 +109,7 @@ func TestNewRuntimeFactoryRegistersViaGenerators(t *testing.T) {
 }
 
 func TestNewRuntimeUnknownTaskFailsClosed(t *testing.T) {
-	judge.ResetRegistryForTests()
+	useLoopback(t)
 	t.Setenv("ANTHROPIC_API_KEY", "test-key")
 	_, err := judge.NewRuntime(context.Background(), config.RepoConfig{}, judge.RuntimeOptions{
 		Tasks: []string{"digest_story"},
@@ -120,7 +120,7 @@ func TestNewRuntimeUnknownTaskFailsClosed(t *testing.T) {
 }
 
 func TestNewRuntimeDigestTaskWithoutGeneratorsFailsClosed(t *testing.T) {
-	judge.ResetRegistryForTests()
+	useLoopback(t)
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	t.Setenv("OPENAI_API_KEY", "")
 	t.Setenv("GEMINI_API_KEY", "")

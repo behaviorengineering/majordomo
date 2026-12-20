@@ -6,8 +6,6 @@ import (
 
 	"github.com/behaviorengineering/strop/pkg/dspy/runner"
 	"github.com/behaviorengineering/strop/pkg/evaluation"
-
-	"github.com/behaviorengineering/majordomo/pkg/platform/aigateway"
 )
 
 func ensureRegistry() (*runner.JobRunner, error) {
@@ -66,12 +64,12 @@ func StoryLLMAvailable() bool {
 	return StropReady()
 }
 
-// ResetRegistryForTests clears lazy-init state (tests only).
+// ResetRegistryForTests clears lazy-init state and the registered gateway (tests only).
 func ResetRegistryForTests() {
 	defaultRuntimeOnce = sync.Once{}
 	defaultRuntimeMu.Lock()
 	defaultRuntime = nil
 	defaultRuntimeErr = nil
 	defaultRuntimeMu.Unlock()
-	aigateway.ResetForTests()
+	UseGateway(nil)
 }

@@ -20,7 +20,6 @@ import (
 
 	stropdspy "github.com/behaviorengineering/strop/pkg/dspy"
 
-	"github.com/behaviorengineering/majordomo/pkg/platform/aigateway"
 	"github.com/behaviorengineering/majordomo/pkg/platform/config"
 	"github.com/behaviorengineering/majordomo/pkg/platform/llmusage"
 	"github.com/behaviorengineering/majordomo/pkg/platform/observability"
@@ -224,7 +223,11 @@ func resolveTaskProviderConfig(cfg config.RepoConfig, task, fallbackModel string
 }
 
 func resolveGatewayOrUnavailable(model string) (stropdspy.ProviderConfig, error) {
-	if !LLMConfigured() {
+	g := registeredGateway()
+	if g == nil {
+		return stropdspy.ProviderConfig{}, fmt.Errorf("%w: no gateway registered", errGatewayUnavailable)
+	}
+	if !g.Configured() {
 		return stropdspy.ProviderConfig{}, fmt.Errorf("%w: no Anthropic/OpenAI/Gemini key", errGatewayUnavailable)
 	}
 	return ResolveGatewayProvider(model)
@@ -336,30 +339,4 @@ func EnsureRuntimeFromConfig(cfg config.RepoConfig, opts RuntimeOptions) (*Runti
 	}
 	SetDefaultRuntime(rt)
 	return rt, nil
-}
-
-// ResolveGatewayProvider returns an OpenAI-schema ProviderConfig aimed at the embedded Bifrost loopback.
-func ResolveGatewayProvider(model string) (stropdspy.ProviderConfig, error) {
-	gw, err := aigateway.Ensure()
-	if err != nil {
-		return stropdspy.ProviderConfig{}, err
-	}
-	account, err := aigateway.NewAccountFromEnv()
-	if err != nil {
-		return stropdspy.ProviderConfig{}, fmt.Errorf("resolve gateway account: %w", err)
-	}
-	model = strings.TrimSpace(model)
-	if model == "" {
-		model = strings.TrimSpace(os.Getenv("MAJORDOMO_MODEL"))
-	}
-	if model == "" {
-		model = aigateway.LogicalModel(account)
-	}
-	return stropdspy.ProviderConfig{
-		APIKey:    aigateway.DummyAPIKey,
-		Model:     model,
-		BaseURL:   gw.BaseURL(),
-		APISchema: "openai",
-		Timeout:   "120s",
-	}, nil
 }
