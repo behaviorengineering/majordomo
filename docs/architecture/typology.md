@@ -130,13 +130,13 @@ The repository contains **34 Go packages** in the inspected modules:
 
 | Package | In-degree | Out-degree |
 |---------|-----------|------------|
-| `./cmd/majordomo` | 0 | 4 |
+| `./cmd/majordomo` | 0 | 5 |
 | `./internal/ops/cli` | 1 | 18 |
 | `./pkg/context/agenting` | 3 | 0 |
 | `./pkg/context/provider` | 3 | 2 |
 | `./pkg/forge/outbound` | 3 | 1 |
-| `./pkg/judge` | 2 | 8 |
-| `./pkg/platform/aigateway` | 4 | 0 |
+| `./pkg/judge` | 3 | 7 |
+| `./pkg/platform/aigateway` | 3 | 0 |
 | `./pkg/platform/cache` | 3 | 1 |
 | `./pkg/platform/config` | 7 | 0 |
 | `./pkg/platform/llmusage` | 3 | 0 |
@@ -159,7 +159,7 @@ Leaf packages have no outgoing local imports. They may be valid infrastructure l
 | `./pkg/judge/evaluation/summary` | 1 |
 | `./pkg/judge/evaluation/tech` | 1 |
 | `./pkg/judge/modules` | 1 |
-| `./pkg/platform/aigateway` | 4 |
+| `./pkg/platform/aigateway` | 3 |
 | `./pkg/platform/config` | 7 |
 | `./pkg/platform/llmusage` | 3 |
 | `./pkg/platform/observability` | 5 |

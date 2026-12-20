@@ -10,12 +10,15 @@ import (
 	"time"
 
 	"github.com/behaviorengineering/majordomo/internal/ops/cli"
+	"github.com/behaviorengineering/majordomo/pkg/judge"
 	"github.com/behaviorengineering/majordomo/pkg/platform/aigateway"
 	"github.com/behaviorengineering/majordomo/pkg/platform/observability"
 	"github.com/behaviorengineering/majordomo/pkg/review/staging"
 )
 
 func main() {
+	// The binary owns the embedded gateway: Judge reaches it only through this registration.
+	judge.UseGateway(aigateway.Loopback{})
 	defer func() {
 		aigateway.ShutdownGlobal()
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

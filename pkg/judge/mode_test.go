@@ -8,7 +8,7 @@ import (
 )
 
 func TestEnsureStropReadyWithoutKeys(t *testing.T) {
-	judge.ResetRegistryForTests()
+	useLoopback(t)
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	t.Setenv("OPENAI_API_KEY", "")
 	err := judge.EnsureStropReady()
