@@ -1,6 +1,6 @@
 # Components
 
-Operations is the bounded context for the Majordomo control plane, and operators use its CLI surface to run polling, review, and context jobs. See [README.md](README.md) for the tree hub and [overview.md](overview.md) for the slice story.
+Operations is the bounded context for the Majordomo control plane, and operators use its CLI surface to run polling, review and context jobs, manage the `.majordomo` submodule and build the static analysis tool images. See [README.md](README.md) for the tree hub and [overview.md](overview.md) for the slice story.
 
 ## Owns
 
@@ -8,13 +8,8 @@ Typology `owns[]`: domain packages on this slice.
 
 | Component | Path | Layer |
 |-----------|------|-------|
-| internal-poll | ./internal/poll | domain |
-| internal-outbound | ./internal/outbound | domain |
-| internal-githttps | ./internal/githttps | domain |
-| internal-config | ./internal/config | domain |
-| internal-aigateway | ./internal/aigateway | domain |
-| internal-observability | ./internal/observability | domain |
-| internal-submodule | ./internal/submodule | domain |
+| internal-ops-submodule | ./internal/ops/submodule | domain |
+| internal-ops-satools | ./internal/ops/satools | domain |
 
 ## Surfaces
 
@@ -22,23 +17,21 @@ Typology `surfaces[]`: interaction packages grouped by kind. Domain packages sta
 
 | Surface | Kind | Components |
 |---------|------|------------|
-| operations-cli | cli | ./internal/cli, ./cmd/majordomo |
+| operations-cli | cli | ./internal/ops/cli, ./cmd/majordomo |
 
 ## Cross-slice
 
 | From | To | Kind |
 |------|----|------|
-| context | operations | reads |
 | operations | context | reads |
 | operations | review | reads |
-| review | operations | reads |
+| operations | platform | reads |
 
-The operations bindings exist because the control plane sits between the review workflow, context branch jobs, and the shared host boundary.
+Operations sits on top of the other slices: its CLI calls into review, context and the platform library, and nothing imports operations back.
 
-- `operations -> review` reads because poll and the CLI launch review runs and publish results.
-- `review -> operations` reads because review jobs depend on shared config, SCM auth, and telemetry.
-- `operations -> context` reads because the host boundary triggers context digests and branch updates.
-- `context -> operations` reads because context jobs use the same runtime hooks and config from the control plane.
+- `operations -> review` reads because the `majordomo` CLI calls `poll`, `staging`, `sa`, `dispatch`, `orchestrate`, `reviewrun`, `report`, `publish`, `status` and `cache` for its review commands.
+- `operations -> context` reads because the `majordomo context` commands call `pkg/context/store` and `pkg/context/gate`.
+- `operations -> platform` reads because the CLI loads config and the operator file, starts tracing, and shuts down the in-process LLM gateway when the binary exits.
 
 | From | To | Rule |
 |------|----|------|

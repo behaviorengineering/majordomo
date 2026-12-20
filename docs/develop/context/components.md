@@ -8,10 +8,10 @@ Typology `owns[]`: domain packages on this slice.
 
 | Component | Path | Layer |
 |-----------|------|-------|
-| internal-contextstore | ./internal/contextstore | domain |
-| internal-contextdigest | ./internal/contextdigest | domain |
-| internal-contextgate | ./internal/contextgate | domain |
-| internal-agenting | ./internal/agenting | domain |
+| pkg-context-store | ./pkg/context/store | domain |
+| pkg-context-provider | ./pkg/context/provider | domain |
+| pkg-context-gate | ./pkg/context/gate | domain |
+| pkg-context-agenting | ./pkg/context/agenting | domain |
 
 ## Surfaces
 
@@ -25,17 +25,13 @@ Typology `surfaces[]`: interaction packages grouped by kind. Domain packages sta
 
 | From | To | Kind |
 |------|----|------|
-| context | operations | reads |
-| context | review | reads |
 | operations | context | reads |
 | review | context | reads |
 
-The context bindings exist because the context branch feeds review with grounding and digest history, while the host boundary supplies the config and runtime hooks needed to keep that branch moving.
+Context imports nothing from the other slices or the platform library, so other code reads the context branch and context never calls back.
 
-- `context -> review` reads because review jobs consume grounding packs and digest history from the context branch.
-- `review -> context` reads because review results feed the context digest and gate path before the branch updates.
-- `context -> operations` reads because the digest and gate flow rely on shared config, SCM auth, and host runtime behavior.
-- `operations -> context` reads because the control plane triggers and manages context updates through the same runtime boundary.
+- `review -> context` reads because `staging`, `orchestrate` and `reviewrun` load the context digest through `pkg/context/provider`, and `staging` picks grounding packs from `pkg/context/agenting`.
+- `operations -> context` reads because the `majordomo context` commands call `pkg/context/store` and `pkg/context/gate`.
 
 | From | To | Rule |
 |------|----|------|
