@@ -108,7 +108,7 @@ Review is the first end-to-end job on the plane. Changed files route to skills a
 | `pr-review-technical` | `tech-review.md` — deep-dive |
 | `pr-review-blast-radius` | `blast-radius.md` — impact map |
 
-`majordomo prep` classifies each changed file using glob patterns. Exclusion filters live in `internal/staging`.
+`majordomo prep` classifies each changed file using glob patterns. Exclusion filters live in `pkg/review/staging`.
 
 See [09 — Customising the review](docs/advanced/09-customising-the-review.md) for agent context, routing overrides, and skill paths (control-tower YAML).
 

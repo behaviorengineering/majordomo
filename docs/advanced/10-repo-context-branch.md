@@ -252,12 +252,12 @@ Go owns the states. OpenCode is one action inside a state: "given this input and
 
 Example file-review batch:
 
-1. **Prepare** (Go `internal/filereview`): load reviewables from batch `manifest.json`.
+1. **Prepare** (Go `pkg/review/filereview`): load reviewables from batch `manifest.json`.
 2. **Judge** (strop in-process): write per-file markdown under `per-file/`.
 3. **Validate** (Go): parse MD → structured reports; every reviewable has an artifact; every finding has severity + text (or explicit no-issues). Invalid → retry with `filereview_feedback.md`, up to a cap, then fail the batch.
 4. **Assemble** (Go): write `findings.json`; rewrite markdown from structured reports (MD is the display formatter).
 
-Implemented in `internal/filereview`; `orchestrate` waves call `filereview.Run`.
+Implemented in `pkg/review/filereview`; `orchestrate` waves call `filereview.Run`.
 
 The LLM MUST NOT be given bash for review batches (already the intent). The machine MUST NOT offer tools the state does not allow.
 
@@ -292,7 +292,7 @@ Do not grow another homemade generate/score loop. Majordomo should **drive** jud
 
 File-review often needs **no** workspace tool: prep already staged the diff. JobRunner + XML/mandatory-field validation is enough. Call the port when the module must look past the batch.
 
-The workspace is a **Go interface** (cwd-bounded: `Read`, `Grep`, `Edit`, `Shell` as the job allows). Implemented in `internal/workspace` (`Local`, `Stub`, `Guard` with `AllowNone` / `AllowTechDeep` / `AllowDigest`). DSPy/strop and Majordomo call the port only. They MUST NOT import OpenCode APIs or `agent-dispatch.sh` except inside one adapter package (`internal/workspace/opencode`, skeleton only today).
+The workspace is a **Go interface** (cwd-bounded: `Read`, `Grep`, `Edit`, `Shell` as the job allows). Implemented in `pkg/platform/workspace` (`Local`, `Stub`, `Guard` with `AllowNone` / `AllowTechDeep` / `AllowDigest`). DSPy/strop and Majordomo call the port only. They MUST NOT import OpenCode APIs or `agent-dispatch.sh` except inside one adapter package (`pkg/platform/workspace/opencode`, skeleton only today).
 
 Per-job allowlist (locked):
 
@@ -450,7 +450,7 @@ Product poll ignores PRs whose base or head starts with:
 - `majordomo-poll-cache/`
 - `majordomo-digest-cache/`
 
-Implemented in `internal/poll` (`isMajordomoInternalBranch`).
+Implemented in `pkg/review/poll` (`isMajordomoInternalBranch`).
 
 ## Read model for review (v1)
 
@@ -459,13 +459,12 @@ Checkout the **merged** context tip only. Open context update PRs are not ground
 ## Later slices (not this work)
 
 1. **Mechanical state machine.** Drive Judge with strop DSPy. Workspace port + per-job allowlists. Pull step protocol out of `pr-review.agent.md`. Structured findings; MD formatter after Validate.
-2. **Poll filter.** Done: skip context and cache-branch PRs in `internal/poll`.
+2. **Poll filter.** Done: skip context and cache-branch PRs in `pkg/review/poll`.
 
 ## Related
 
 - [Typology cluster: mechanical walk vs RLM](10.1-slice-grouping-decision.md)
 - [PLAN: Control Tower](../PLAN-control-tower-github-go.md) (Decision 5)
-- `pkg/contextstore` (schema)
-- `internal/contextdigest` (catch-up job)
+- `pkg/context/store` (schema)
 - `majordomo context validate`
 - `majordomo-context digest`
