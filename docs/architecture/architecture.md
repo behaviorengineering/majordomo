@@ -24,31 +24,35 @@ After discover and human cluster-pass, the as-is map is three bounded contexts:
 ```text
                     ┌──────────────────────────────┐
                     │         operations           │
-                    │  poll, config, CLI, SCM auth │
-                    │  aigateway, observability  │
+                    │  CLI, submodule, SA images   │
                     └─────────────┬────────────────┘
-                                  │ launches / hosts
+                                  │ launches
               ┌───────────────────┼───────────────────┐
               ▼                                       ▼
    ┌─────────────────────┐                 ┌─────────────────────┐
-   │       review        │◄───────────────►│      context        │
-   │ prep → judge → post │  grounding /    │ branch memory,      │
-   │                     │  digest feedback│ digest, gate, packs │
-   └─────────────────────┘                 └─────────────────────┘
+   │       review        │────────────────►│      context        │
+   │ prep → judge → post │  grounding packs│ branch store,       │
+   │                     │  and the digest │ gate, packs         │
+   └──────────┬──────────┘                 └─────────────────────┘
+              │ reads (operations reads it too)
+              ▼
+     platform library: config, tracing, gateway, workspace, forge HTTP
 ```
 
 | Slice | Business why | Develop docs |
 |-------|--------------|--------------|
-| **operations** | Host boundary: CLI, poll reconciliation, shared config, outbound HTTP, git HTTPS auth, AI gateway loopback, telemetry, submodule tooling | [overview](../develop/operations/overview.md) · [components](../develop/operations/components.md) · [cli](../develop/operations/cli.md) |
-| **review** | PR/MR review workflow: stage diffs, SA, orchestrate waves, judge, cache, report, publish, status | [overview](../develop/review/overview.md) · [components](../develop/review/components.md) |
-| **context** | Durable served-repo context branch: validate tree, digest catch-up, human gate, grounding packs | [overview](../develop/context/overview.md) · [components](../develop/context/components.md) |
+| **operations** | Host boundary: the CLI and process entry, the `.majordomo` submodule manager, and the static analysis tool image builds | [overview](../develop/operations/overview.md) · [components](../develop/operations/components.md) · [cli](../develop/operations/cli.md) |
+| **review** | PR/MR review workflow: poll for open PRs, stage diffs, SA, orchestrate waves, judge, cache, report, publish, status | [overview](../develop/review/overview.md) · [components](../develop/review/components.md) |
+| **context** | Durable served-repo context branch: validate tree, resolve context packs for review, human gate, grounding packs | [overview](../develop/context/overview.md) · [components](../develop/context/components.md) |
+
+The **platform** library is not a slice. It holds the technical services that review and operations share, none of which know anything about review or context. They cover config loading, the operator file, tracing, LLM usage counts, the in-process AI gateway, the workspace port, the retrying forge HTTP client and git auth for HTTPS remotes.
 
 Catalog source of truth: [`.typology/typology.yaml`](../../.typology/typology.yaml).
 
 ### What is not a slice here
 
 - Temporal steps inside review (`staging` → `orchestrate` → `judge` → `publish`) stay packages inside **review**.
-- AI evaluation (strop judge, gateway, workspace port) is a **capability** owned by review (and used by context digest), not a fourth pillar.
+- AI evaluation is a **capability**, not a fourth pillar. Review owns the strop judge, and the platform library holds the gateway and workspace port that the judge calls.
 - The cobra CLI is a **surface** on **operations**, not a `cli` bounded context.
 
 ## Runtime paths
@@ -58,7 +62,7 @@ Catalog source of truth: [`.typology/typology.yaml`](../../.typology/typology.ya
 Operators and tower workflows drive this through the **operations** CLI surface.
 
 ```text
-poll (operations)
+poll (review)
   → discover open PRs/MRs vs poll cursor
   → majordomo run review / orchestrate (CLI → review)
       → sa (static analysis into .sa/)
@@ -85,13 +89,16 @@ Typical CLI entrypoints (full list on [operations CLI](../develop/operations/cli
 Separate lifecycle on the served repo’s orphan context branch (`majordomo-context/<repo-id>` in the product plan).
 
 ```text
-majordomo context repos | digest | validate | gate
-  → contextstore (tree / meta / chronology checks)
-  → agenting (select grounding packs)
-  → contextdigest (catch up when cursor behind default HEAD)
-  → contextgate (human reject / done conversation for Gate)
-  → may read review outputs and operations config / forge helpers
+majordomo context validate | gate
+  → context/store (tree / meta / chronology checks)
+  → context/gate (human reject / done conversation for Gate)
+
+review prep and orchestrate
+  → context/provider (resolve finished context packs for the run)
+  → context/agenting (select grounding packs)
 ```
+
+The digest job that catches the branch up when its cursor falls behind default HEAD is not in this module. It runs in the separate `majordomo-context` binary, which imports these `pkg/` domains.
 
 Context updates are meant to teach the next review, not to replace the PR review workflow.
 
@@ -99,13 +106,14 @@ Context updates are meant to teach the next review, not to replace the PR review
 
 ```text
 cmd/majordomo
+  → registers the aigateway loopback with judge (judge.UseGateway)
   → observability + aigateway process lifecycle
-  → internal/cli (cobra)
-       → poll, config load, submodule, …
+  → internal/ops/cli (cobra)
+       → config load, submodule, …
        → delegates into review and context packages
 ```
 
-Shared leaves inside operations: `config` (central YAML), `outbound` (retrying HTTP), `githttps` (git auth headers), `observability` (OTel), `aigateway` (Bifrost loopback for OpenAI-shaped clients).
+Shared leaves in the platform library: `config` (central YAML), `outbound` (retrying HTTP), `githttps` (git auth headers), `observability` (OTel), `aigateway` (Bifrost loopback for OpenAI-shaped clients). Judge never imports `aigateway`, because the binary hands it the gateway at startup.
 
 ## Package map by slice
 
@@ -113,49 +121,57 @@ Shared leaves inside operations: `config` (central YAML), `outbound` (retrying H
 
 | Package | Role |
 |---------|------|
-| `cmd/majordomo` | Process entry; shutdown hooks for gateway and telemetry |
-| `internal/cli` | Cobra wiring; thin `RunE` into domain packages |
-| `internal/poll` | SCM poll + cursor comparison |
-| `internal/config` | Load/merge `majordomo-central-config` |
-| `internal/outbound` | Shared HTTP client for forges |
-| `internal/githttps` | `http.extraHeader` args for git HTTPS |
-| `internal/aigateway` | In-process Bifrost / loopback chat completions |
-| `internal/observability` | Tracing and failure dumps |
-| `internal/submodule` | Interactive `.majordomo` submodule manager |
+| `cmd/majordomo` | Process entry; registers the gateway with Judge; shutdown hooks for gateway and telemetry |
+| `internal/ops/cli` | Cobra wiring; thin `RunE` into domain packages |
+| `internal/ops/submodule` | Interactive `.majordomo` submodule manager |
+| `internal/ops/satools` | Build static analysis tool images |
 
 ### review
 
 | Package | Role |
 |---------|------|
-| `internal/staging`, `cluster`, `diff` | Classify, cluster, batch, combined diffs from manifests |
-| `internal/sa`, `satools` | Run / build static analysis tooling |
-| `internal/orchestrate`, `filereview`, `reviewrun` | Waves, per-file machine, local/CI review job |
-| `internal/judge` (+ evaluation packs, modules) | strop JobRunner boundary |
-| `internal/agent`, `workspace`, `workspace/opencode` | Dispatch helpers and workspace port |
-| `internal/report`, `cache` | Artifacts and served-repo cache branches |
-| `internal/publish`, `status` | PR/MR summaries and commit status |
+| `pkg/review/poll` | SCM poll + cursor comparison |
+| `pkg/review/staging`, `cluster`, `diff` | Classify, cluster, batch, combined diffs from manifests |
+| `internal/ops/sa` | Run static analysis tools from central config |
+| `pkg/review/orchestrate`, `filereview`, `reviewrun` | Waves, per-file machine, local/CI review job |
+| `pkg/judge` (+ evaluation packs, modules) | strop JobRunner boundary |
+| `pkg/review/dispatch` | Dispatch helpers, summary and tech loops |
+| `pkg/review/report`, `pkg/platform/cache` | Artifacts and served-repo cache branches |
+| `pkg/forge/publish`, `status` | PR/MR summaries and commit status |
 
 ### context
 
 | Package | Role |
 |---------|------|
-| `internal/contextstore` | Validate context-branch tree |
-| `internal/contextdigest` | Catch-up job when cursor is behind |
-| `internal/contextgate` | Gate reject / regenerate options from PR conversation |
-| `internal/agenting` | Load and select grounding packs |
+| `pkg/context/store` | Validate context-branch tree |
+| `pkg/context/provider` | Resolve finished context packs for review runs |
+| `pkg/context/gate` | Gate reject / regenerate options from PR conversation |
+| `pkg/context/agenting` | Load and select grounding packs |
 
-## Couplings (why the slices read each other)
+### platform library
 
-From [`.typology/typology.yaml`](../../.typology/typology.yaml) `sliceBindings` (all `reads` today):
+| Package | Role |
+|---------|------|
+| `pkg/platform/config` | Load/merge `majordomo-central-config` |
+| `pkg/platform/operatorcfg` | Optional XDG operator file |
+| `pkg/platform/observability` | Tracing and failure dumps |
+| `pkg/platform/llmusage` | Provider-reported LLM token usage per run |
+| `pkg/platform/aigateway` | In-process Bifrost / loopback chat completions |
+| `pkg/platform/workspace`, `workspace/opencode` | Workspace port and its OpenCode adapter |
+| `pkg/forge/outbound` | Shared HTTP client for forges |
+| `pkg/forge/githttps` | `http.extraHeader` args for git HTTPS |
+
+## Couplings (why one slice reads another)
+
+From [`.typology/typology.yaml`](../../.typology/typology.yaml) `sliceBindings` (all `reads` today). Every edge runs one way. Nothing imports operations, and context imports no other slice or the platform library.
 
 | From → To | Why it exists |
 |-----------|----------------|
-| operations → review | CLI and poll launch review jobs and publish paths |
-| review → operations | Review needs config, SCM auth helpers, telemetry, gateway |
-| operations → context | Host triggers digest / validate / gate |
-| context → operations | Digest and gate use shared config and forge helpers |
-| review → context | Review consumes grounding packs and context history |
-| context → review | Digest / gate examine review-shaped outputs when updating the branch |
+| operations → review | The CLI launches poll, review jobs and publish paths |
+| operations → context | The CLI runs `majordomo context validate` and `gate` |
+| operations → platform | The CLI loads config and the operator file, starts tracing, and shuts down the gateway |
+| review → context | Review consumes grounding packs and finished context packs |
+| review → platform | Review needs config, forge HTTP and git auth, telemetry, the gateway and the workspace port |
 
 Validate these edges with:
 

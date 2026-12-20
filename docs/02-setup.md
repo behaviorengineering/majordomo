@@ -9,7 +9,7 @@ Target runtime: **GitHub Actions control tower** + **Go CLI** (`majordomo`). Maj
 | Piece | Location | Notes |
 |-------|----------|--------|
 | Review skills / personas | `agents/` | Rubrics and templates |
-| Go control plane | `cmd/majordomo`, `internal/` | `run review`, prep, orchestrate, dispatch, publish, poll, context digest |
+| Go control plane | `cmd/majordomo`, `pkg/`, `internal/ops/` | `run review`, prep, orchestrate, dispatch, publish, poll, context digest |
 | Agent dispatch | `pipelines/scripts/agent-dispatch.sh` | OpenCode wrapper; needs `MAJORDOMO_BIN` or `majordomo` on PATH for all-diffs |
 | Agent + SA + forge images | `dockerfiles/` | Dual `public` / `corp` stages |
 | Image CI | `.github/workflows/` | SA tools, agent, forge CLI (`gh` / `glab`) |
@@ -20,7 +20,7 @@ Pipeline Python is gone. Remaining bash is dispatch and image build only.
 
 **Preferred (bootstrap / tower setup):** download a release binary from [GitHub Releases](https://github.com/behaviorengineering/majordomo/releases/latest), put `majordomo` on your `PATH`, then run `majordomo submodule` (or follow the control-tower pin steps in the [PLAN](PLAN-control-tower-github-go.md)).
 
-Pushing a `v*` tag runs [`.github/workflows/release.yml`](../.github/workflows/release.yml) (GoReleaser). Version is injected into `internal/cli.Version` via ldflags.
+Pushing a `v*` tag runs [`.github/workflows/release.yml`](../.github/workflows/release.yml) (GoReleaser). Version is injected into `internal/ops/cli.Version` via ldflags.
 
 **From source** (this repo):
 

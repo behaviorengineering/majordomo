@@ -102,7 +102,7 @@ graph TD
 
 The flow is split across the Go orchestrator, dispatch, and skill files.
 
-`majordomo orchestrate` (summary loop in `internal/agent`) is the **loop driver**. It calls `agent-dispatch.sh` twice per iteration
+`majordomo orchestrate` (summary loop in `pkg/review/dispatch`) is the **loop driver**. It calls `agent-dispatch.sh` twice per iteration
 (once with `--summary`, once with `--score`), parses the score, decides whether to iterate,
 and writes `score_feedback.md` when it does.
 
