@@ -14,8 +14,8 @@ func TestParseGatewayModel(t *testing.T) {
 	if err != nil || b != "deepinfra" || a != "deepseek-ai/DeepSeek-V4-Flash-0731" {
 		t.Fatalf("deepinfra: b=%q a=%q err=%v", b, a, err)
 	}
-	b, a, err = ParseGatewayModel("@cf/google/gemma-4-26b-a4b-it")
-	if err != nil || b != "cf_local" || a != "@cf/google/gemma-4-26b-a4b-it" {
+	b, a, err = ParseGatewayModel(testGemmaModel)
+	if err != nil || b != "cf_local" || a != testGemmaModel {
 		t.Fatalf("cf: b=%q a=%q err=%v", b, a, err)
 	}
 	if _, _, err := ParseGatewayModel("bare-model"); err == nil {

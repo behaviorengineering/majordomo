@@ -40,10 +40,13 @@ func ParseGatewayModel(model string) (backendID, allowID string, err error) {
 	return backendID, allowID, nil
 }
 
+// Backend IDs the gateway prefix and the Polypus backend templates share.
+const backendDeepInfra = "deepinfra"
+
 func gatewayPrefixToBackendID(prefix string) (string, bool) {
 	switch strings.ToLower(prefix) {
-	case "deepinfra":
-		return "deepinfra", true
+	case backendDeepInfra:
+		return backendDeepInfra, true
 	case "openrouter":
 		return "openrouter", true
 	case "gemini":
@@ -63,7 +66,7 @@ type polypusBackendTemplate struct {
 }
 
 var polypusBackendTemplates = map[string]polypusBackendTemplate{
-	"deepinfra": {
+	backendDeepInfra: {
 		Secrets:      []string{"DEEPINFRA_API_KEY"},
 		Remote:       true,
 		BaseURL:      "https://api.deepinfra.com/v1/openai",
