@@ -1,17 +1,17 @@
 ---
 name: review-go-cli
-description: Reviews Majordomo CLI dispatch and Cobra wiring in internal/cli. Use when adding subcommands, changing flags, or after editing cmd/majordomo or internal/cli.
+description: Reviews Majordomo CLI dispatch and Cobra wiring in internal/ops/cli. Use when adding subcommands, changing flags, or after editing cmd/majordomo or internal/ops/cli.
 ---
 
 # Review Go CLI (majordomo)
 
-**Spec sources:** `internal/cli/root.go`, `cmd/majordomo/main.go`, `docs/PLAN-control-tower-github-go.md`.
+**Spec sources:** `internal/ops/cli/root.go`, `cmd/majordomo/main.go`, `docs/PLAN-control-tower-github-go.md`.
 
 ---
 
 ## 1. Scope
 
-Default: `cmd/majordomo/main.go` and `internal/cli/`. Narrow if user names a subcommand only.
+Default: `cmd/majordomo/main.go` and `internal/ops/cli/`. Narrow if user names a subcommand only.
 
 ---
 
@@ -27,7 +27,7 @@ Default: `cmd/majordomo/main.go` and `internal/cli/`. Narrow if user names a sub
 
 - [ ] Each subcommand uses `RunE` (or `Run` for trivial `version`) and returns `error`.
 - [ ] Unknown command handled by Cobra defaults.
-- [ ] No `os.Exit` inside `internal/cli` domain calls.
+- [ ] No `os.Exit` inside `internal/ops/cli` domain calls.
 
 ---
 
@@ -38,16 +38,16 @@ Check wiring matches intent in the plan:
 | Command | Domain |
 |---------|--------|
 | `version` | prints `Version` |
-| `poll` | `internal/poll` |
-| `prep` | `internal/staging` |
-| `dispatch` | `internal/agent` |
-| `orchestrate` | `internal/orchestrate` |
-| `run review` | `internal/reviewrun` |
-| `publish` | `internal/publish` |
-| `status` | `internal/status` |
-| `cache` | `internal/cache` |
-| `context` | `internal/contextstore` (`validate`), `internal/contextdigest` (`digest`, `repos`) |
-| `report` | `internal/report` |
+| `poll` | `pkg/review/poll` |
+| `prep` | `pkg/review/staging` |
+| `dispatch` | `pkg/review/dispatch` |
+| `orchestrate` | `pkg/review/orchestrate` |
+| `run review` | `pkg/review/reviewrun` |
+| `publish` | `pkg/forge/publish` |
+| `status` | `pkg/forge/status` |
+| `cache` | `pkg/platform/cache` |
+| `context` | `pkg/context/store` (`validate`), `pkg/context/gate` (`gate`) |
+| `report` | `pkg/review/report` |
 
 - [ ] Flags live on the owning subcommand.
 - [ ] Options structs passed into domain `Run` / helpers.
