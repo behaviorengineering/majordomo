@@ -6,6 +6,8 @@ import (
 	"testing"
 )
 
+const testGemmaModel = "@cf/google/gemma-4-26b-a4b-it"
+
 func TestResolveTaskProviderAndMerge(t *testing.T) {
 	dir := t.TempDir()
 	_ = os.WriteFile(filepath.Join(dir, "_defaults.yaml"), []byte(`
@@ -59,7 +61,7 @@ job_configs:
 	if err != nil || !ok {
 		t.Fatalf("bootstrap_story: ok=%v err=%v", ok, err)
 	}
-	if p.Model != "@cf/google/gemma-4-26b-a4b-it" || p.BaseURL != "http://127.0.0.1:1320/v1" {
+	if p.Model != testGemmaModel || p.BaseURL != "http://127.0.0.1:1320/v1" {
 		t.Fatalf("unexpected bootstrap provider: %#v", p)
 	}
 	if !cfg.AIProviders["review_default"].UsesEmbeddedGateway() {
@@ -72,7 +74,7 @@ job_configs:
 	if err != nil || !ok {
 		t.Fatalf("digest_story: ok=%v err=%v", ok, err)
 	}
-	if p2.Model != "@cf/google/gemma-4-26b-a4b-it" {
+	if p2.Model != testGemmaModel {
 		t.Fatalf("digest_story model=%q", p2.Model)
 	}
 	p3, ok, err := cfg.ResolveTaskProvider("filereview")
