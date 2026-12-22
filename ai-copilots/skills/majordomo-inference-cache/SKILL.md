@@ -43,7 +43,7 @@ provider call.
 - Violation: STOP, add fingerprint fields, re-verify
 
 **CONSTRAINT:** On a successful grounded / valid result, the step MUST persist a
-keyed artifact under an existing Majordomo cache store (`internal/cache`).
+keyed artifact under an existing Majordomo cache store (`pkg/platform/cache`).
 
 - Enforcement: store call after success; unit test that miss stores and hit skips
 - Violation: STOP, wire store, re-verify
@@ -56,9 +56,9 @@ be stored as hits.
 - Violation: STOP, fix lookup/store gates
 
 **CONSTRAINT:** MUST NOT invent a new git-branch naming scheme without extending
-`internal/cache` and documenting it next to the inference-cache layout.
+`pkg/platform/cache` and documenting it next to the inference-cache layout.
 
-- Enforcement: branch helpers live in `internal/config` + `internal/cache`
+- Enforcement: branch helpers live in `pkg/platform/config` + `pkg/platform/cache`
 - Violation: STOP, reuse or extend existing prefixes
 
 **CONSTRAINT:** After each successful Store of a keyed digest or review-cache
@@ -173,7 +173,7 @@ if opts.ResumePR > 0 {
       Method: FormatStatsLine in inspect/ledger/exit logs
       Pass: summary line present with counts
       Fail: STOP, wire DigestStore stats
-- [ ] Branch / dir uses `internal/cache` helpers
+- [ ] Branch / dir uses `pkg/platform/cache` helpers
       Method: `InferenceCacheBranch` (aliases `CacheBranch` / `DigestCacheBranch`)
       Pass: no ad-hoc branch string
       Fail: STOP, use helpers

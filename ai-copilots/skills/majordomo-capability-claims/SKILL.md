@@ -16,9 +16,9 @@ the gate will reject.
 
 | Piece | File |
 |-------|------|
-| Role → is/must_not table | `internal/contextdigest/capability_constraints.go` (`roleCapabilityTable`) |
+| Role → is/must_not table | `internal/digest/capability_constraints.go` (in the `majordomo-context` repo; `roleCapabilityTable`) |
 | Fail-closed post-pass | `buildCapabilityConstraints` + `dropAllowedCapabilityMustNot` |
-| Positive entailment | `internal/contextdigest/claim_entailment.go` (`claimEntailed`) |
+| Positive entailment | `internal/digest/claim_entailment.go` (same repo; `claimEntailed`) |
 | Ledger instruction fragment | `claimPolicyPromptRules` (same package; wired into `formatSliceObjectiveLedgerQuery`) |
 
 ---
