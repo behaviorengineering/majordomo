@@ -48,6 +48,10 @@ Check wiring matches intent in the plan:
 | `cache` | `pkg/platform/cache` |
 | `context` | `pkg/context/store` (`validate`), `pkg/context/gate` (`gate`) |
 | `report` | `pkg/review/report` |
+| `sa` | `internal/ops/sa` |
+| `build-sa-tools` | `internal/ops/satools` |
+| `submodule` | `internal/ops/submodule` |
+| `config` | `pkg/platform/config` (`emit-polypus`) |
 
 - [ ] Flags live on the owning subcommand.
 - [ ] Options structs passed into domain `Run` / helpers.
