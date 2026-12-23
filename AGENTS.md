@@ -10,6 +10,10 @@ This module is the Majordomo control-plane library and CLI. Humans read [README.
 4. [ai-copilots/skills/majordomo-capability-claims/SKILL.md](ai-copilots/skills/majordomo-capability-claims/SKILL.md)
 5. [ai-copilots/skills/majordomo-operator-config/SKILL.md](ai-copilots/skills/majordomo-operator-config/SKILL.md) when changing XDG operator config, `majordomo init`, or local secret resolution
 
+## Missions
+
+This repository holds no missions. A mission records work too big for one session, and it can hold sensitive detail, so it is kept in a private repository and never committed here. Do not create a `missions/` folder or a mission log in this repository, and do not name a private repository, host or path in any file here.
+
 ## Wire host discovery
 
 Skills ship under `ai-copilots/`. They are not bound to one agent product.
