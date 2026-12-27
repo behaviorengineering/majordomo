@@ -38,7 +38,6 @@ tasks:
       - go build -o {{.BIN}} ./cmd/majordomo
 
   hooks-install:
-    desc: Install Lefthook from cursor-packs
+    desc: Install the Lefthook git hooks
     cmds:
-      - git submodule update --init .cursor/packs/shared
       - lefthook install

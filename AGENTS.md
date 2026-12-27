@@ -36,6 +36,8 @@ go tool task --list
 go tool task format lint vet test build hooks-install
 ```
 
+Shared Cursor rules and skills come from the [cursor-packs](https://github.com/xynova/cursor-packs) Cursor plugin, not from this repository. Install the plugin before working here.
+
 ## SonarCloud
 
 This repository is scanned by SonarCloud. The SonarCloud organization is `behaviorengineering`. The project key is `behaviorengineering_majordomo`.

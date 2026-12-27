@@ -36,6 +36,6 @@ description: Global code quality and anti-cheating rules for Majordomo. No place
 
 ## Related
 
-- Go generation/gates: `.cursor/skills/golang-quality/SKILL.md` (via `.cursor/rules/golang.mdc`)
+- Go generation/gates: skill `golang-quality` (via rule `golang`), both from the cursor-packs plugin
 - Go staged review: `.cursor/skills/code-review-staged/SKILL.md`
 - Majordomo layout/CLI: `.cursor/skills/review-go-architecture/SKILL.md`, `.cursor/skills/review-go-cli/SKILL.md`
