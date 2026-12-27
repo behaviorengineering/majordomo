@@ -12,12 +12,17 @@
 #     -t majordomo-gh -f dockerfiles/Dockerfile.gh .
 
 ARG BASE_IMAGE=debian:bookworm-slim
+# Bump the version and both checksums together; the build fails when they do not match.
 ARG GH_VERSION=2.67.0
+ARG GH_SHA256_AMD64=d77623479bec017ef8eebadfefc785bafd4658343b3eb6d3f3e26fd5e11368d5
+ARG GH_SHA256_ARM64=d286ed158b629cefe4732b4b6865a7e0f763164477e42b91ea4494c1bb241ae0
 
 FROM debian:bookworm-slim AS public
 
 ARG TARGETARCH
 ARG GH_VERSION
+ARG GH_SHA256_AMD64
+ARG GH_SHA256_ARM64
 ARG GH_DOWNLOAD_BASE=https://github.com/cli/cli/releases/download
 
 WORKDIR /workspace
@@ -39,8 +44,11 @@ ENV LC_ALL=en_US.UTF-8
 
 RUN arch="${TARGETARCH}" \
     && case "${arch}" in amd64|arm64) ;; *) echo "unsupported arch ${arch}"; exit 1 ;; esac \
-    && curl -fsSL "${GH_DOWNLOAD_BASE}/v${GH_VERSION}/gh_${GH_VERSION}_linux_${arch}.tar.gz" \
-        | tar -xz -C /tmp \
+    && case "${arch}" in amd64) sha256="${GH_SHA256_AMD64}" ;; arm64) sha256="${GH_SHA256_ARM64}" ;; esac \
+    && curl -fsSL --proto '=https' -o /tmp/gh.tgz "${GH_DOWNLOAD_BASE}/v${GH_VERSION}/gh_${GH_VERSION}_linux_${arch}.tar.gz" \
+    && echo "${sha256}  /tmp/gh.tgz" | sha256sum -c - \
+    && tar -xzf /tmp/gh.tgz -C /tmp \
+    && rm -f /tmp/gh.tgz \
     && mv "/tmp/gh_${GH_VERSION}_linux_${arch}/bin/gh" /usr/local/bin/gh \
     && rm -rf "/tmp/gh_${GH_VERSION}_linux_${arch}" \
     && gh --version
@@ -51,6 +59,8 @@ FROM ${BASE_IMAGE} AS corp
 
 ARG TARGETARCH
 ARG GH_VERSION
+ARG GH_SHA256_AMD64
+ARG GH_SHA256_ARM64
 ARG GH_DOWNLOAD_BASE=https://github.com/cli/cli/releases/download
 ARG PACKAGE_REGISTRY_HOST
 ARG CORP_CA_CERT_URL
@@ -82,8 +92,11 @@ ENV NO_PROXY=${NO_PROXY}
 
 RUN arch="${TARGETARCH}" \
     && case "${arch}" in amd64|arm64) ;; *) echo "unsupported arch ${arch}"; exit 1 ;; esac \
-    && curl -fsSL "${GH_DOWNLOAD_BASE}/v${GH_VERSION}/gh_${GH_VERSION}_linux_${arch}.tar.gz" \
-        | tar -xz -C /tmp \
+    && case "${arch}" in amd64) sha256="${GH_SHA256_AMD64}" ;; arm64) sha256="${GH_SHA256_ARM64}" ;; esac \
+    && curl -fsSL --proto '=https' -o /tmp/gh.tgz "${GH_DOWNLOAD_BASE}/v${GH_VERSION}/gh_${GH_VERSION}_linux_${arch}.tar.gz" \
+    && echo "${sha256}  /tmp/gh.tgz" | sha256sum -c - \
+    && tar -xzf /tmp/gh.tgz -C /tmp \
+    && rm -f /tmp/gh.tgz \
     && mv "/tmp/gh_${GH_VERSION}_linux_${arch}/bin/gh" /usr/local/bin/gh \
     && rm -rf "/tmp/gh_${GH_VERSION}_linux_${arch}" \
     && gh --version
