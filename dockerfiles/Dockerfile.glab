@@ -12,12 +12,17 @@
 #     -t majordomo-glab -f dockerfiles/Dockerfile.glab .
 
 ARG BASE_IMAGE=debian:bookworm-slim
+# Bump the version and both checksums together; the build fails when they do not match.
 ARG GLAB_VERSION=1.55.0
+ARG GLAB_SHA256_AMD64=9cc9638b82f84c0fb18b7af48dcb9f8590e6bc91658752e57bccce12fcc56a49
+ARG GLAB_SHA256_ARM64=5e1c49284f88a89a6882a7b016d86df3a6c1c005724b99aae9b377802fcdfa3a
 
 FROM debian:bookworm-slim AS public
 
 ARG TARGETARCH
 ARG GLAB_VERSION
+ARG GLAB_SHA256_AMD64
+ARG GLAB_SHA256_ARM64
 ARG GLAB_DOWNLOAD_BASE=https://gitlab.com/gitlab-org/cli/-/releases
 
 WORKDIR /workspace
@@ -39,8 +44,11 @@ ENV LC_ALL=en_US.UTF-8
 
 RUN arch="${TARGETARCH}" \
     && case "${arch}" in amd64|arm64) ;; *) echo "unsupported arch ${arch}"; exit 1 ;; esac \
-    && curl -fsSL "${GLAB_DOWNLOAD_BASE}/v${GLAB_VERSION}/downloads/glab_${GLAB_VERSION}_linux_${arch}.tar.gz" \
-        | tar -xz -C /tmp \
+    && case "${arch}" in amd64) sha256="${GLAB_SHA256_AMD64}" ;; arm64) sha256="${GLAB_SHA256_ARM64}" ;; esac \
+    && curl -fsSL --proto '=https' -o /tmp/glab.tgz "${GLAB_DOWNLOAD_BASE}/v${GLAB_VERSION}/downloads/glab_${GLAB_VERSION}_linux_${arch}.tar.gz" \
+    && echo "${sha256}  /tmp/glab.tgz" | sha256sum -c - \
+    && tar -xzf /tmp/glab.tgz -C /tmp \
+    && rm -f /tmp/glab.tgz \
     && if [ -f /tmp/bin/glab ]; then mv /tmp/bin/glab /usr/local/bin/glab; \
        elif [ -f /tmp/glab ]; then mv /tmp/glab /usr/local/bin/glab; \
        else find /tmp -name glab -type f | head -1 | xargs -I{} mv {} /usr/local/bin/glab; fi \
@@ -53,6 +61,8 @@ FROM ${BASE_IMAGE} AS corp
 
 ARG TARGETARCH
 ARG GLAB_VERSION
+ARG GLAB_SHA256_AMD64
+ARG GLAB_SHA256_ARM64
 ARG GLAB_DOWNLOAD_BASE=https://gitlab.com/gitlab-org/cli/-/releases
 ARG PACKAGE_REGISTRY_HOST
 ARG CORP_CA_CERT_URL
@@ -84,8 +94,11 @@ ENV NO_PROXY=${NO_PROXY}
 
 RUN arch="${TARGETARCH}" \
     && case "${arch}" in amd64|arm64) ;; *) echo "unsupported arch ${arch}"; exit 1 ;; esac \
-    && curl -fsSL "${GLAB_DOWNLOAD_BASE}/v${GLAB_VERSION}/downloads/glab_${GLAB_VERSION}_linux_${arch}.tar.gz" \
-        | tar -xz -C /tmp \
+    && case "${arch}" in amd64) sha256="${GLAB_SHA256_AMD64}" ;; arm64) sha256="${GLAB_SHA256_ARM64}" ;; esac \
+    && curl -fsSL --proto '=https' -o /tmp/glab.tgz "${GLAB_DOWNLOAD_BASE}/v${GLAB_VERSION}/downloads/glab_${GLAB_VERSION}_linux_${arch}.tar.gz" \
+    && echo "${sha256}  /tmp/glab.tgz" | sha256sum -c - \
+    && tar -xzf /tmp/glab.tgz -C /tmp \
+    && rm -f /tmp/glab.tgz \
     && if [ -f /tmp/bin/glab ]; then mv /tmp/bin/glab /usr/local/bin/glab; \
        elif [ -f /tmp/glab ]; then mv /tmp/glab /usr/local/bin/glab; \
        else find /tmp -name glab -type f | head -1 | xargs -I{} mv {} /usr/local/bin/glab; fi \

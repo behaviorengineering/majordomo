@@ -17,11 +17,15 @@
 # Runtime: provider API keys via env / `opencode auth` (see https://opencode.ai/docs).
 
 ARG BASE_IMAGE=node:20-slim
+# Pinned: this image is given provider API keys. Bump it on purpose, never to @latest.
+ARG OPENCODE_VERSION=1.19.6
 
 # ---------------------------------------------------------------------------
 # public — Hub + public apt/npm
 # ---------------------------------------------------------------------------
 FROM node:20-slim AS public
+
+ARG OPENCODE_VERSION
 
 WORKDIR /workspace
 
@@ -46,8 +50,11 @@ ENV LC_ALL=en_US.UTF-8
 ENV NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
 ENV OPENCODE_DISABLE_AUTOUPDATE=1
 
-# npm package name is opencode-ai; binary is `opencode`
-RUN npm install -g opencode-ai@latest \
+# npm package name is opencode-ai; binary is `opencode`.
+# Only opencode's own install script runs (it puts the platform binary in place);
+# scripts from its dependencies do not.
+RUN npm install -g --ignore-scripts "opencode-ai@${OPENCODE_VERSION}" \
+    && (cd "$(npm root -g)/opencode-ai" && node ./postinstall.mjs) \
     && opencode --version \
     && rm -rf /root/.npm
 
@@ -65,6 +72,7 @@ CMD ["opencode"]
 # ---------------------------------------------------------------------------
 FROM ${BASE_IMAGE} AS corp
 
+ARG OPENCODE_VERSION
 ARG PACKAGE_REGISTRY_HOST
 ARG CORP_CA_CERT_URL
 ARG DEBIAN_REPO_PATH
@@ -102,7 +110,7 @@ ENV NO_PROXY=${NO_PROXY}
 RUN --mount=type=secret,id=username \
     --mount=type=secret,id=token \
     --mount=type=bind,source=dockerfiles/sa-tools/scripts,target=/tmp/sa-scripts,ro \
-    /bin/sh /tmp/sa-scripts/install-npm-tool.sh opencode-ai@latest \
+    /bin/sh /tmp/sa-scripts/install-npm-tool.sh "opencode-ai@${OPENCODE_VERSION}" \
     && opencode --version
 
 ENV HTTP_PROXY=
