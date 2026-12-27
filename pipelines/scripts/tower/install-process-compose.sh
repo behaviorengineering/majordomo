@@ -29,7 +29,7 @@ case "$(uname -s)/$(uname -m)" in
     ;;
 esac
 
-url="https://github.com/F1bonacc1/process-compose/releases/download/v${PC_VERSION}/process-compose_${PC_VERSION}_${arch}.tar.gz"
+url="https://github.com/F1bonacc1/process-compose/releases/download/v${PC_VERSION}/process-compose_${arch}.tar.gz"
 log_info "Downloading ${url}"
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "${tmpdir}"' EXIT
