@@ -26,8 +26,12 @@ logs/
 *.test
 *.out
 bin/
-# Strop ai-copilots (run scripts/wire-strop-ai-copilots.sh after strop bumps)
+# Strop skills (run scripts/wire-strop-ai-copilots.sh after strop bumps)
 .cursor/skills/strop-pipeline-pattern
 .cursor/skills/strop-orchestration
 .cursor/skills/strop-human-review
 .cursor/skills/inference-pace
+.claude/skills/strop-pipeline-pattern
+.claude/skills/strop-orchestration
+.claude/skills/strop-human-review
+.claude/skills/inference-pace

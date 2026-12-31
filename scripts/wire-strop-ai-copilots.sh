@@ -1,18 +1,30 @@
 #!/usr/bin/env bash
-# Wire Cursor discovery to strop's in-module ai-copilots (see strop BOOTSTRAP.md).
+# Link strop's skills for Cursor and Claude Code (see strop BOOTSTRAP.md).
 # Re-run after bumping github.com/behaviorengineering/strop.
 # Optional: STROP_MOD=/path/to/strop checkout overrides go list (and ../strop sibling when present).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Prints the skills folder in a strop tree. Versions before the move keep it in ai-copilots.
+skills_in() {
+	local folder
+	for folder in .agents/skills ai-copilots/skills; do
+		if [[ -d "$1/$folder" ]]; then
+			printf '%s' "$1/$folder"
+			return 0
+		fi
+	done
+	return 1
+}
+
 resolve_strop_mod() {
-	if [[ -n "${STROP_MOD:-}" ]] && [[ -d "${STROP_MOD}/ai-copilots/skills" ]]; then
+	if [[ -n "${STROP_MOD:-}" ]] && skills_in "$STROP_MOD" >/dev/null; then
 		cd "$STROP_MOD" && pwd
 		return 0
 	fi
 	local repo_root
 	repo_root="$(pwd)"
-	if [[ -d "${repo_root}/../strop/ai-copilots/skills" ]]; then
+	if skills_in "${repo_root}/../strop" >/dev/null; then
 		cd "${repo_root}/../strop" && pwd
 		return 0
 	fi
@@ -20,13 +32,15 @@ resolve_strop_mod() {
 }
 
 MOD="$(resolve_strop_mod)"
-test -d "$MOD/ai-copilots/skills" || {
-	echo "missing ai-copilots under $MOD" >&2
+SKILLS="$(skills_in "$MOD")" || {
+	echo "no skills folder under $MOD" >&2
 	exit 1
 }
-mkdir -p .cursor/skills
+mkdir -p .cursor/skills .claude/skills
 for name in strop-pipeline-pattern strop-orchestration strop-human-review inference-pace; do
-	ln -snf "$MOD/ai-copilots/skills/${name}" ".cursor/skills/${name}"
-	test -f ".cursor/skills/${name}/SKILL.md"
+	for folder in .cursor/skills .claude/skills; do
+		ln -snf "$SKILLS/${name}" "$folder/${name}"
+		test -f "$folder/${name}/SKILL.md"
+	done
 done
-echo "wired strop ai-copilots from $MOD"
+echo "linked strop skills from $SKILLS"

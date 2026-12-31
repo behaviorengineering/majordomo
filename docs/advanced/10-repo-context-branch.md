@@ -415,7 +415,7 @@ Workspace layout:
 - LLM provider credentials and typology binary are still required for stages that call them.
 - Pins `repo_id` + workdir `HEAD` in `workspace.yaml`. Moved HEAD fails closed unless `--allow-source-move`.
 - Promotion to a context PR stays manual in v1. Discard by deleting the directory.
-- Operator skill: `ai-copilots/skills/majordomo-local-seed/SKILL.md`.
+- Operator skill: `.agents/skills/majordomo-local-seed/SKILL.md`.
 
 - Branch: `majordomo-inference-cache/<repo-id>` (`config.InferenceCacheBranch`; `DigestCacheBranch` aliases it). Legacy `majordomo-digest-cache/*` is cold-start superseded.
 - Artifacts under `digest/`: `inspect/`, `ledger/`, `cluster/`, `refine/`, `intervention/`, `story/` (plus legacy `cluster_audit/` for full-list audits)
@@ -426,7 +426,7 @@ Workspace layout:
 - Reseed scripts MUST delete only `majordomo-context/*`; they MUST NOT delete `majordomo-inference-cache/*`
 
 CLI helpers: `majordomo cache digest-lookup` / `digest-store` / `digest-push`.
-Operator rule: `ai-copilots/skills/majordomo-inference-cache/SKILL.md`.
+Operator rule: `.agents/skills/majordomo-inference-cache/SKILL.md`.
 
 ## Local AI work story (operator testing)
 

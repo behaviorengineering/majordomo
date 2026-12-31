@@ -4,27 +4,25 @@ This module is the Majordomo control-plane library and CLI. Humans read [README.
 
 **Load these skills before you operate or extend this module:**
 
-1. [ai-copilots/skills/README.md](ai-copilots/skills/README.md) (index)
-2. [ai-copilots/skills/majordomo-inference-cache/SKILL.md](ai-copilots/skills/majordomo-inference-cache/SKILL.md)
-3. [ai-copilots/skills/majordomo-local-seed/SKILL.md](ai-copilots/skills/majordomo-local-seed/SKILL.md)
-4. [ai-copilots/skills/majordomo-capability-claims/SKILL.md](ai-copilots/skills/majordomo-capability-claims/SKILL.md)
-5. [ai-copilots/skills/majordomo-operator-config/SKILL.md](ai-copilots/skills/majordomo-operator-config/SKILL.md) when changing XDG operator config, `majordomo init`, or local secret resolution
+1. [.agents/skills/README.md](.agents/skills/README.md) (index)
+2. [.agents/skills/majordomo-inference-cache/SKILL.md](.agents/skills/majordomo-inference-cache/SKILL.md)
+3. [.agents/skills/majordomo-local-seed/SKILL.md](.agents/skills/majordomo-local-seed/SKILL.md)
+4. [.agents/skills/majordomo-capability-claims/SKILL.md](.agents/skills/majordomo-capability-claims/SKILL.md)
+5. [.agents/skills/majordomo-operator-config/SKILL.md](.agents/skills/majordomo-operator-config/SKILL.md) when changing XDG operator config, `majordomo init`, or local secret resolution
 
 ## Missions
 
 This repository holds no missions. They are kept elsewhere, in a private repository. Before you start, continue or record a mission, find where they live in the mission hosts index in your Claude config. If this repository is not listed, invoke the run-mission skill, which asks where the missions live and adds the entry.
 
-## Wire host discovery
+## Where agents find the skills
 
-Skills ship under `ai-copilots/`. They are not bound to one agent product.
-Execute [ai-copilots/BOOTSTRAP.md](ai-copilots/BOOTSTRAP.md) in **wire mode**
-to symlink into `.cursor/`, `.github/`, `.claude/`, or `.codex/`.
+Skills live in `.agents/skills/`. Cursor and Codex read that folder themselves, and Claude Code finds each skill through a link in `.claude/skills/`. A project that uses this module links them once with [.agents/BOOTSTRAP.md](.agents/BOOTSTRAP.md).
 
 Resolve the module root when this library is only a Go dependency:
 
 `go list -m -f '{{.Dir}}' github.com/behaviorengineering/majordomo`
 
-MUST keep host links pointing at this module's `ai-copilots/` tree.
+MUST keep host links pointing at this module's `.agents/` tree.
 MUST NOT copy skill bodies into the host unless links fail and the user approves.
 
 ## Operator verbs

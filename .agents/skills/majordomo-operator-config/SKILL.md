@@ -52,5 +52,5 @@ Product hosts (for example majordomo-tower) keep live tower YAML in `majordomo-c
 ## Related
 
 - Shared pack skill: `operator-config` (cursor-packs plugin)
-- Library skill: `operatorconfig` module `ai-copilots/skills/operatorconfig/SKILL.md`
+- Library skill: the `operatorconfig` module's `operatorconfig` skill
 - Go package: `pkg/platform/operatorcfg`
