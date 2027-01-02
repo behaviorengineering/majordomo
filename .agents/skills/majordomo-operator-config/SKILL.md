@@ -11,7 +11,7 @@ description: >-
 
 **Moral:** Two layers. The **control tower** is multi-file YAML under `--config-dir` (`_defaults.yaml` + `<repo-id>.yaml`). The **operator overlay** is optional single-file XDG config for local defaults and declared secrets.
 
-Library: `github.com/behaviorengineering/operatorconfig@v0.1.1` via `pkg/platform/operatorcfg`.
+Library: `github.com/xynova-engineering/operatorconfig@v0.3.0` via `pkg/platform/operatorcfg`.
 
 ## Paths
 

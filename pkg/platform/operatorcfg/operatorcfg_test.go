@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/behaviorengineering/majordomo/pkg/platform/operatorcfg"
-	"github.com/behaviorengineering/operatorconfig/pkg/operatorconfig"
+	"github.com/xynova-engineering/operatorconfig/pkg/operatorconfig"
 )
 
 func TestResolveConfigDirPrecedence(t *testing.T) {

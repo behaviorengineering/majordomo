@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/behaviorengineering/operatorconfig/pkg/operatorconfig"
+	"github.com/xynova-engineering/operatorconfig/pkg/operatorconfig"
 	"gopkg.in/yaml.v3"
 )
 
